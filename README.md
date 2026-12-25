@@ -1,5 +1,9 @@
 # Proyek Akhir: Menyelesaikan Permasalahan Institusi Pendidikan
 
+- **Nama:** Sahrul Firdaus
+- **Email:** sahr23114ti@student.nurulfikri.ac.id
+- **Id Dicoding:** sahrul_firdaus
+
 ## Business Understanding
 
 Jaya Jaya Institut adalah institusi pendidikan tinggi yang berdiri sejak tahun 2000 dan telah meluluskan banyak alumni. Namun, tingginya jumlah mahasiswa yang tidak menyelesaikan studi (*dropout*) menjadi masalah serius. Institusi ingin mendeteksi mahasiswa yang berisiko dropout sedini mungkin agar bisa diberi bimbingan khusus.
@@ -45,7 +49,7 @@ Untuk menjalankan ulang notebook: `pip install jupyter` lalu buka `notebook.ipyn
 Dashboard dibuat untuk memantau performa mahasiswa dan faktor yang berkaitan dengan dropout. Isinya: KPI (jumlah mahasiswa, rasio dropout, rasio lulus, jumlah mahasiswa berisiko tinggi), rasio dropout per program studi, komposisi status, dropout menurut status SPP, jumlah mata kuliah lulus semester 1, dan usia, serta daftar 20 mahasiswa dengan risiko tertinggi. Tersedia filter program studi dan gender.
 
 - **Dashboard interaktif:** tab *Dashboard* pada aplikasi Streamlit (`app.py`).
-- **Screenshot:** `images/USERNAME_dicoding-dashboard.png` (ganti `USERNAME` dengan username Dicoding, lalu letakkan sebagai `USERNAME_dicoding-dashboard.png` sesuai ketentuan).
+- **Screenshot:** `sahrul_firdaus_dicoding-dashboard.png` (di root folder).
 - **Metabase:** langkah membuat dashboard yang sama di Metabase, termasuk query SQL tiap kartu, ada di [`METABASE.md`](METABASE.md). Akun Metabase: email `root@mail.com`, password `root123`.
 
 Temuan utama dari dashboard/EDA:
