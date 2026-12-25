@@ -72,7 +72,7 @@ Lalu buka <http://localhost:8501>. Fitur:
 2. **Prediksi massal:** unggah CSV dengan kolom seperti dataset asli, unduh hasil beserta skor risiko.
 3. **Dashboard** dan **Tentang model** (metrik dan fitur terpenting).
 
-**Link prototype (Streamlit Community Cloud):** <https://GANTI-DENGAN-LINK-STREAMLIT-ANDA.streamlit.app>
+**Link prototype (Streamlit Community Cloud):** <https://dropout-jayajaya-sahrul.streamlit.app>
 
 Cara deploy: push folder ini ke repository GitHub (publik), buka <https://share.streamlit.io>, pilih repository, branch, dan file utama `app.py`.
 
