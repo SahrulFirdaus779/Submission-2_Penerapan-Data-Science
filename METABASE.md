@@ -5,8 +5,8 @@ Akun: email `root@mail.com`, password `root123`.
 ## Menjalankan Metabase
 
 ```bash
-docker run -d -p 3000:3000 --name metabase metabase/metabase
-# buka http://localhost:3000 lalu buat akun admin dengan email/password di atas
+docker run -d -p 3001:3000 --name metabase-dropout metabase/metabase
+# buka http://localhost:3001 lalu buat akun admin dengan email/password di atas
 ```
 
 ## Menyiapkan data
@@ -42,7 +42,7 @@ FROM students ORDER BY risk_early DESC LIMIT 20;
 ## Ekspor database Metabase
 
 ```bash
-docker cp metabase:/metabase.db/metabase.db.mv.db ./
+docker cp metabase-dropout:/metabase.db/metabase.db.mv.db ./
 ```
 
 Letakkan `metabase.db.mv.db` di root folder pengiriman.
@@ -55,8 +55,8 @@ Folder ini sudah menyertakan `docker-compose.yml` dan `data/students.sqlite` (ta
 
 ```bash
 docker compose up -d
-# buka http://localhost:3000, buat akun root@mail.com / root123
+# buka http://localhost:3001, buat akun root@mail.com / root123
 # Add database > SQLite > Filename: /data/students.sqlite
 # buat kartu dari query SQL di atas, susun jadi dashboard
-docker cp metabase:/metabase.db/metabase.db.mv.db ./
+docker cp metabase-dropout:/metabase.db/metabase.db.mv.db ./
 ```
