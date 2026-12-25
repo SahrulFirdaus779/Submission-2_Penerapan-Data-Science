@@ -25,7 +25,7 @@ def load_data():
 meta, model_full, model_early = load_assets()
 D = meta["defaults"]
 COURSES = {int(k): v for k, v in meta["course_map"].items()}
-LABEL_ID = {"Dropout": "Dropout (berisiko keluar)", "Enrolled": "Masih terdaftar", "Graduate": "Lulus"}
+LABEL_ID = {"Dropout": "Dropout (berisiko keluar)", "Graduate": "Lulus"}
 
 st.title("🎓 Jaya Jaya Institut: Pemantauan & Prediksi Risiko Dropout")
 tab_pred, tab_batch, tab_dash, tab_about = st.tabs(["Prediksi satu mahasiswa", "Prediksi massal (CSV)", "Dashboard", "Tentang model"])
@@ -33,8 +33,8 @@ tab_pred, tab_batch, tab_dash, tab_about = st.tabs(["Prediksi satu mahasiswa", "
 
 def predict(model, cols, row_dict):
     X = pd.DataFrame([{c: row_dict.get(c, D[c]) for c in cols}])[cols]
-    proba = model.predict_proba(X)[0]
-    return dict(zip(model.classes_, proba))
+    p_drop = float(model.predict_proba(X)[0][1])   # kelas 1 = Dropout, 0 = Graduate
+    return {"Graduate": 1 - p_drop, "Dropout": p_drop}
 
 
 def risk_band(p):
@@ -87,7 +87,7 @@ with tab_pred:
         st.markdown(f"### {icon} Risiko dropout: **{pr['Dropout']*100:.0f}%** ({band})")
         st.plotly_chart(px.bar(x=[LABEL_ID[k] for k in pr], y=[v * 100 for v in pr.values()],
                                labels={"x": "", "y": "Probabilitas (%)"}, color=list(pr), 
-                               color_discrete_map={"Dropout": "#c0392b", "Enrolled": "#e1a100", "Graduate": "#2e8b57"}),
+                               color_discrete_map={"Dropout": "#c0392b", "Graduate": "#2e8b57"}),
                         width="stretch")
         if band != "Rendah":
             st.warning("Disarankan: bimbingan akademik, cek kondisi keuangan, dan tinjau beban mata kuliah semester berikutnya.")
@@ -109,7 +109,7 @@ with tab_batch:
             model, cols = (model_early, meta["feature_cols_early"]) if use_early else (model_full, cols_full)
             if use_early:
                 st.info("Kolom semester 2 tidak ada, memakai model peringatan dini.")
-            p = model.predict_proba(raw[cols])[:, list(model.classes_).index("Dropout")]
+            p = model.predict_proba(raw[cols])[:, 1]   # kelas 1 = Dropout
             out = raw.copy()
             out["risiko_dropout"] = p.round(3)
             out["kategori_risiko"] = pd.cut(p, [-1, .3, .5, 2], labels=["Rendah", "Sedang", "Tinggi"])
@@ -156,7 +156,7 @@ with tab_dash:
 
 with tab_about:
     st.subheader("Tentang model")
-    st.write(f"Algoritma terpilih: **{meta['best_model']}** (scikit-learn {meta['sklearn_version']}). Data uji 20% (stratified).")
+    st.write(f"Algoritma terpilih: **{meta['best_model']}** (scikit-learn {meta['sklearn_version']}). Klasifikasi biner Dropout vs Graduate (mahasiswa Enrolled tidak dipakai untuk training). Data uji 20% (stratified).")
     st.dataframe(pd.DataFrame({"Model lengkap": meta["metrics_full"], "Model dini": meta["metrics_early"]}).round(3))
     st.write("Fitur terpenting: " + ", ".join(meta["top_features"]))
     st.caption("Prototype untuk membantu prioritas bimbingan, bukan keputusan akhir. Kelas minoritas dan fitur sosial perlu ditinjau agar tidak bias.")

@@ -6,7 +6,20 @@
 
 ## Business Understanding
 
-Jaya Jaya Institut adalah institusi pendidikan tinggi yang berdiri sejak tahun 2000 dan telah meluluskan banyak alumni. Namun, tingginya jumlah mahasiswa yang tidak menyelesaikan studi (*dropout*) menjadi masalah serius. Institusi ingin mendeteksi mahasiswa yang berisiko dropout sedini mungkin agar bisa diberi bimbingan khusus.
+Jaya Jaya Institut adalah institusi pendidikan tinggi yang berdiri sejak tahun 2000 dan telah meluluskan banyak alumni dengan reputasi baik. Namun, institusi menghadapi masalah serius: banyak mahasiswa yang tidak menyelesaikan studi (*dropout*). Pada data yang dianalisis, **1.421 dari 4.424 mahasiswa (32,1%) berstatus Dropout**. Di antara mahasiswa yang hasil akhirnya sudah jelas (Dropout atau Graduate), proporsi dropout mencapai **39,1%**, atau hampir 4 dari 10 mahasiswa.
+
+**Mengapa ini penting bagi perguruan tinggi:**
+
+- **Akreditasi dan mutu:** angka kelulusan tepat waktu, retensi, dan dropout termasuk indikator yang dinilai dalam akreditasi program studi. Dropout tinggi menekan capaian indikator tersebut.
+- **Reputasi:** angka dropout yang tinggi memberi kesan proses pembelajaran dan pendampingan kurang efektif, sehingga memengaruhi minat calon mahasiswa baru dan kepercayaan orang tua.
+- **Operasional:** dosen, kelas, dan fasilitas disiapkan untuk satu angkatan penuh. Ketika banyak mahasiswa berhenti di tengah jalan, sumber daya itu terpakai tidak optimal.
+- **Finansial:** setiap mahasiswa yang keluar berarti hilangnya pemasukan SPP untuk semester-semester berikutnya, sementara biaya promosi dan penerimaan mahasiswa baru sudah dikeluarkan.
+
+**Tantangan penanganannya:** dropout biasanya diketahui setelah mahasiswa sudah berhenti, ketika sudah terlambat untuk membantu. Penyebabnya beragam (capaian akademik, kondisi keuangan, usia, program studi), dan staf akademik tidak dapat memantau ratusan mahasiswa satu per satu. Karena itu institusi mendesak membutuhkan cara untuk **mengenali mahasiswa berisiko lebih awal**, sebaiknya sejak semester pertama.
+
+**Peran proyek machine learning:** model klasifikasi dalam proyek ini memberi *skor risiko dropout* untuk tiap mahasiswa berdasarkan data pendaftaran dan capaian semester. Skor itu menjadi alat deteksi dini, sehingga dosen wali dan bagian kemahasiswaan dapat memprioritaskan bimbingan, bantuan keuangan, atau konseling pada mahasiswa yang paling membutuhkan, dan intervensi lebih tepat sasaran. Dashboard melengkapinya dengan gambaran faktor-faktor yang berkaitan dengan dropout dan pemantauan berkelanjutan.
+
+**Kerangka pemodelan:** pertanyaan yang dijawab model adalah *apakah mahasiswa akan Dropout atau Graduate*. Maka hanya mahasiswa berstatus Dropout dan Graduate yang dipakai untuk training (target biner: 1 = Dropout, 0 = Graduate). Mahasiswa **Enrolled** (794 orang) belum memiliki hasil akhir, sehingga dikeluarkan dari training dan disimpan terpisah (`data/data_enrolled.csv`) untuk diprediksi risikonya.
 
 ### Permasalahan Bisnis
 
@@ -17,7 +30,7 @@ Jaya Jaya Institut adalah institusi pendidikan tinggi yang berdiri sejak tahun 2
 ### Cakupan Proyek
 
 - Analisis data (EDA) untuk menemukan faktor yang berkaitan dengan dropout.
-- Membangun model klasifikasi `Status` (Dropout / Enrolled / Graduate) dengan fokus pada **recall dan F1 kelas Dropout**, serta model *peringatan dini* yang hanya memakai data pendaftaran dan semester 1.
+- Membangun model klasifikasi biner Dropout vs Graduate (mahasiswa Enrolled tidak dipakai untuk training) dengan fokus pada **recall dan F1 kelas Dropout**, serta model *peringatan dini* yang hanya memakai data pendaftaran dan semester 1.
 - Dashboard pemantauan performa mahasiswa.
 - Prototype aplikasi Streamlit (prediksi satu mahasiswa, prediksi massal lewat CSV, dan dashboard).
 - Rekomendasi *action items* untuk institusi.
@@ -26,7 +39,7 @@ Jaya Jaya Institut adalah institusi pendidikan tinggi yang berdiri sejak tahun 2
 
 **Sumber data:** dataset *students' performance* (Realinho et al., 2021, UCI Machine Learning Repository) yang disediakan Dicoding: <https://github.com/dicodingacademy/dicoding_dataset/blob/main/students_performance/data.csv>. Salinannya ada di `data/data.csv`; deskripsi kolom ada di `data/README_dataset.md`.
 
-**Setup environment:**
+**Setup environment:** proyek ini dikembangkan dan dilatih dengan **Python 3.10.12** dan **scikit-learn 1.7.2** (Python 3.10 sampai 3.12 kompatibel).
 
 ```bash
 # Opsi 1: virtual environment
@@ -80,18 +93,19 @@ Lalu buka <http://localhost:8501>. Fitur:
 
 Cara deploy: push folder ini ke repository GitHub (publik), buka <https://share.streamlit.io>, pilih repository, branch, dan file utama `app.py`.
 
-### Performa model (data uji 20%, stratified)
+### Performa model (data uji 20%, stratified; kelas positif = Dropout)
+
+Training memakai 2.904 mahasiswa dan pengujian 726 mahasiswa (hanya Dropout dan Graduate).
 
 | Metrik | Model lengkap (sem 1+2) | Model dini (sem 1) |
 |---|---|---|
-| Akurasi | 0,735 | 0,721 |
-| Macro-F1 | 0,692 | 0,679 |
-| Dropout precision | 0,812 | 0,800 |
-| Dropout recall | 0,697 | 0,690 |
-| Dropout F1 | 0,750 | 0,741 |
-| ROC-AUC (OvR) | 0,880 | 0,857 |
+| Akurasi | 0,920 | 0,886 |
+| Precision (Dropout) | 0,867 | 0,827 |
+| Recall (Dropout) | 0,940 | 0,894 |
+| F1 (Dropout) | 0,902 | 0,860 |
+| ROC-AUC | 0,976 | 0,952 |
 
-Algoritma terpilih lewat cross-validation: HistGradientBoosting (disetel dengan RandomizedSearchCV). Kelas `Enrolled` paling sulit diprediksi karena statusnya belum final.
+Algoritma terpilih lewat cross-validation: Logistic Regression (disetel dengan RandomizedSearchCV), yang hasilnya setara model berbasis pohon pada data ini dan lebih mudah dijelaskan.
 
 ### Struktur proyek
 
@@ -107,10 +121,11 @@ METABASE.md             panduan dashboard Metabase
 
 ## Conclusion
 
-- Dropout mencapai sekitar sepertiga mahasiswa (1.421 dari 4.424). Faktor terkuat: **capaian akademik semester 1 dan 2**, **status keuangan** (SPP, utang, beasiswa), **usia saat mendaftar**, dan **program studi**.
-- Model dini yang hanya memakai data pendaftaran dan semester 1 hampir setara model lengkap (recall Dropout 0,69 vs 0,70), sehingga cukup layak untuk intervensi lebih awal.
-- Model ini alat bantu prioritas bimbingan, bukan keputusan otomatis. Sekitar 30 persen mahasiswa Dropout masih terlewat (recall 0,70), dan data hanya mencakup satu institusi sehingga perlu dievaluasi ulang secara berkala.
-- Skor risiko pada dashboard dihitung atas seluruh data, termasuk data latih, sehingga lebih optimistis daripada metrik data uji di atas.
+- Dropout mencapai 32,1% dari seluruh mahasiswa (1.421 dari 4.424), atau 39,1% dari mahasiswa yang hasil akhirnya sudah jelas (Dropout vs Graduate). Faktor terkuat: **capaian akademik semester 1 dan 2** (jumlah mata kuliah lulus), **status keuangan** (SPP, utang, beasiswa), **usia saat mendaftar**, dan **program studi**.
+- Model klasifikasi biner (Dropout vs Graduate) mencapai recall Dropout 0,94, precision 0,87, F1 0,90, dan ROC-AUC 0,98 pada data uji, sehingga sekitar 94 dari 100 mahasiswa yang akan dropout berhasil terdeteksi.
+- Model dini yang hanya memakai data pendaftaran dan semester 1 hampir setara (recall 0,89, F1 0,86), sehingga layak untuk intervensi lebih awal.
+- Model ini alat bantu prioritas bimbingan, bukan keputusan otomatis. Sekitar 6% mahasiswa dropout masih terlewat, dan sebagian mahasiswa yang ditandai berisiko sebenarnya aman. Data hanya mencakup satu institusi, sehingga model perlu dievaluasi ulang secara berkala.
+- Skor risiko pada dashboard dihitung atas seluruh data, termasuk data latih (dan mahasiswa Enrolled sebagai target prediksi), sehingga lebih optimistis daripada metrik data uji di atas.
 
 ### Rekomendasi Action Items
 
